@@ -1,0 +1,173 @@
+===== 1. เข้าสู่ระบบ (ไม่ใช้ token) =====
+
+# ไม่กรอก password
+POST http://localhost:3000/api/v1/login
+{"username": "shopA"}
+
+# ยังไม่มีข้อมูลในระบบ
+POST http://localhost:3000/api/v1/login
+{"username": "shopA", "password": "pass1111"}
+
+# password ผิด
+POST http://localhost:3000/api/v1/login
+{"username": "shopA", "password": "wrong"}
+
+# ยังไม่ได้ Approve
+POST http://localhost:3000/api/v1/login
+{"username": "shopA", "password": "pass1111"}
+
+# login สำเร็จ (approve shopA ใน Compass ก่อน)
+POST http://localhost:3000/api/v1/login
+{"username": "shopA", "password": "pass1111"}
+
+
+===== 2. สมัครสมาชิก (ไม่ใช้ token) =====
+
+# สมัครสำเร็จ
+POST http://localhost:3000/api/v1/register
+{"username": "shopA", "password": "pass1111", "name": "ร้าน A", "age": 25, "phone": "0811111111"}
+
+# สมัคร user ที่สอง
+POST http://localhost:3000/api/v1/register
+{"username": "shopB", "password": "pass2222", "name": "ร้าน B", "age": 30, "phone": "0822222222"}
+
+# username ซ้ำ
+POST http://localhost:3000/api/v1/register
+{"username": "shopA", "password": "xxxx"}
+
+# ไม่ใส่ password
+POST http://localhost:3000/api/v1/register
+{"username": "nopass"}
+
+
+===== 3. รอ Approve (ใช้ token) =====
+
+# approve สำเร็จ
+PUT http://localhost:3000/api/v1/users/USER_B_ID/approve
+
+# ไม่มี user นี้
+PUT http://localhost:3000/api/v1/users/000000000000000000000000/approve
+
+# id ผิดรูปแบบ
+PUT http://localhost:3000/api/v1/users/abc/approve
+
+# ดู user ทั้งหมด
+GET http://localhost:3000/api/v1/users
+
+
+===== 4. แสดง Product ทั้งหมด (ใช้ token) =====
+
+GET http://localhost:3000/api/v1/products
+
+
+===== 5. เพิ่ม / แก้ไข / ลบ Product (ใช้ token) =====
+
+# เพิ่มสำเร็จ
+POST http://localhost:3000/api/v1/products
+{"name": "เสื้อยืด", "stock": 2}
+
+# เพิ่ม stock ติดลบ
+POST http://localhost:3000/api/v1/products
+{"name": "ติดลบ", "stock": -1}
+
+# เพิ่มไม่ใส่ stock
+POST http://localhost:3000/api/v1/products
+{"name": "ของไม่มี stock"}
+
+# เพิ่มไม่ใส่ name
+POST http://localhost:3000/api/v1/products
+{"stock": 1}
+
+# เพิ่ม stock เป็นทศนิยม
+POST http://localhost:3000/api/v1/products
+{"name": "ทศนิยม", "stock": 1.5}
+
+# เพิ่ม stock ไม่ใช่ตัวเลข
+POST http://localhost:3000/api/v1/products
+{"name": "ตัวอักษร", "stock": "abc"}
+
+# แก้ชื่อ
+PUT http://localhost:3000/api/v1/products/PRODUCT_ID
+{"name": "เสื้อยืดสีขาว"}
+
+# แก้ stock
+PUT http://localhost:3000/api/v1/products/PRODUCT_ID
+{"stock": 2}
+
+# แก้ stock ติดลบ
+PUT http://localhost:3000/api/v1/products/PRODUCT_ID
+{"stock": -5}
+
+# แก้ stock เป็น null
+PUT http://localhost:3000/api/v1/products/PRODUCT_ID
+{"stock": null}
+
+# แก้ชื่อเป็นค่าว่าง
+PUT http://localhost:3000/api/v1/products/PRODUCT_ID
+{"name": ""}
+
+# แก้ product ที่ไม่มี
+PUT http://localhost:3000/api/v1/products/000000000000000000000000
+{"name": "ไม่มีจริง"}
+
+# สร้างของไว้ลบ
+POST http://localhost:3000/api/v1/products
+{"name": "ของทดลองลบ", "stock": 1}
+
+# ลบสำเร็จ
+DELETE http://localhost:3000/api/v1/products/DELETE_ID
+
+# ลบ product ที่ไม่มี
+DELETE http://localhost:3000/api/v1/products/000000000000000000000000
+
+# ลบ product ที่มี order (ทำหลังข้อ 8)
+DELETE http://localhost:3000/api/v1/products/PRODUCT_ID
+
+
+===== 6. ดู Product 1 รายการ (ใช้ token) =====
+
+# มีรายการ
+GET http://localhost:3000/api/v1/products/PRODUCT_ID
+
+# ไม่มีรายการ
+GET http://localhost:3000/api/v1/products/000000000000000000000000
+
+# id ผิดรูปแบบ
+GET http://localhost:3000/api/v1/products/abc
+
+
+===== 7. แสดง Order ของ Product (ใช้ token) =====
+
+# order ของ product
+GET http://localhost:3000/api/v1/products/PRODUCT_ID/orders
+
+# ไม่มี product นี้
+GET http://localhost:3000/api/v1/products/000000000000000000000000/orders
+
+
+===== 8. เพิ่ม Order ใน Product (ใช้ token, ไม่มี body) =====
+
+# บันทึก Order (ยิงซ้ำจน stock หมด จะได้ "สินค้าหมด stock")
+POST http://localhost:3000/api/v1/products/PRODUCT_ID/orders
+
+# product ที่ไม่มี
+POST http://localhost:3000/api/v1/products/000000000000000000000000/orders
+
+
+===== 9. แสดง Order ทุกรายการ (ใช้ token) =====
+
+GET http://localhost:3000/api/v1/orders
+
+
+===== 10. กรณีอื่น =====
+
+# path ที่ไม่มี
+GET http://localhost:3000/api/v1/abc
+
+# ส่ง username เป็น object (กัน NoSQL injection)
+POST http://localhost:3000/api/v1/login
+{"username": {"$gt": ""}, "password": "pass1111"}
+
+# JSON ผิดรูปแบบ
+POST http://localhost:3000/api/v1/login
+{"username": shopA}
